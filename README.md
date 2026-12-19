@@ -1,5 +1,7 @@
 # Behördenpost Desktop
 
+[![Build](https://github.com/adoleaa/behoerdenpost-desktop/actions/workflows/build.yml/badge.svg)](https://github.com/adoleaa/behoerdenpost-desktop/actions/workflows/build.yml) [![Latest release](https://img.shields.io/github/v/release/adoleaa/behoerdenpost-desktop)](https://github.com/adoleaa/behoerdenpost-desktop/releases/latest) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Good first issues](https://img.shields.io/github/issues/adoleaa/behoerdenpost-desktop/good%20first%20issue)](https://github.com/adoleaa/behoerdenpost-desktop/labels/good%20first%20issue)
+
 A desktop app for Windows and macOS that explains German official letters (Finanzamt, Krankenkasse, Jobcenter, landlord, court and more), tracks every deadline and payment, and drafts replies in correct formal German.
 
 It runs on the AI model you choose:
@@ -74,9 +76,14 @@ Letters are stored only on your computer:
 
 Only the step you run is sent to the model you chose.
 
-General information, not legal or tax advice. Always check deadlines against the original letter.
+Always check deadlines against the original letter.
 
-## Development
+## Contributing
+
+Contributions are welcome, from first-timers too. Start with [CONTRIBUTING.md](CONTRIBUTING.md), then pick an issue labelled [`good first issue`](https://github.com/adoleaa/behoerdenpost-desktop/labels/good%20first%20issue) or [`help wanted`](https://github.com/adoleaa/behoerdenpost-desktop/labels/help%20wanted). Testing the app with your own model and filing a [model report](https://github.com/adoleaa/behoerdenpost-desktop/issues/new?template=provider_report.yml) also helps a lot.
+
+Please never put real letters or personal data in issues or pull requests. Security problems go through [private reporting](SECURITY.md).
+
 ```
 npm install
 npm start          # run the app
@@ -84,4 +91,15 @@ npm test           # provider, storage, reminder and UI tests
 npm run dist:mac   # build a .dmg (on a Mac)
 npm run dist:win   # build an .exe (on Windows)
 ```
-Every push to `main` builds both installers with GitHub Actions and attaches them to the release for the version in package.json (bump the version for a new release).
+
+Every push to `main` builds both installers with GitHub Actions and attaches them to the release for the version in `package.json` (bump the version for a new release).
+
+## Roadmap
+
+See the [open issues](https://github.com/adoleaa/behoerdenpost-desktop/issues). Main themes: signed installers, a German interface and more languages, calendar export, offline OCR, auto-update, and a test set of invented sample letters to measure how well each model finds deadlines.
+
+## Licence
+
+[MIT](LICENSE). Bundles [pdf.js](https://github.com/mozilla/pdf.js) 3.11.174 under the Apache 2.0 licence (`src/renderer/vendor/PDFJS-LICENSE`).
+
+Behördenpost is not affiliated with any German authority, with Anthropic, OpenAI, Ollama or LM Studio. It gives general information, not legal or tax advice.

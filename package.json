@@ -5,7 +5,7 @@
   "description": "Understand German official letters, track deadlines and draft replies. Works with Claude Code, API keys or free local models (Ollama, LM Studio).",
   "main": "src/main/main.js",
   "author": "Adole Ahmed",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "start": "electron .",
@@ -82,5 +82,21 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/adoleaa/behoerdenpost-desktop.git"
-  }
+  },
+  "homepage": "https://github.com/adoleaa/behoerdenpost-desktop#readme",
+  "bugs": {
+    "url": "https://github.com/adoleaa/behoerdenpost-desktop/issues"
+  },
+  "keywords": [
+    "electron",
+    "german",
+    "bureaucracy",
+    "behoerdenpost",
+    "amtsdeutsch",
+    "ollama",
+    "claude",
+    "llm",
+    "desktop",
+    "privacy"
+  ]
 }

@@ -34,7 +34,7 @@ const AN = { title: 'Tax assessment 2025', sender: { name: 'Finanzamt Berlin', c
       return { ok: true, text: 'transcribed' };
     },
     testProvider: async id => id === 'ollama' ? { ok: false, message: 'Ollama is not running.' } : { ok: true, ms: 1200 },
-    detectClaude: async () => ({ found: true, path: '/Users/a/.local/bin/claude', version: '2.1.0 (Claude Code)' }),
+    detectClaude: async () => ({ found: true, path: '/Users/max/.local/bin/claude', version: '2.1.0 (Claude Code)' }),
     listOllamaModels: async () => ({ ok: true, models: [{ name: 'qwen2.5vl:7b', vision: true }, { name: 'llama3.1:8b' }] }),
     listOpenAIModels: async () => ({ ok: true, models: [{ name: 'gpt-x' }] }),
     secretStatus: async () => ({ saved: Object.fromEntries(Object.keys(calls.secrets).map(k => [k, true])), encrypted: true }),
@@ -42,12 +42,12 @@ const AN = { title: 'Tax assessment 2025', sender: { name: 'Finanzamt Berlin', c
     exportDocx: async (t, n) => { calls.docx.push([t, n]); return { ok: true }; },
     exportPdf: async () => ({ ok: true }),
     exportJSON: async () => ({ ok: true }),
-    importJSON: async () => ({ ok: true, text: JSON.stringify({ v: 1, letters: { phone1: { id: 'phone1', u: 5, created: 5, status: 'open', text: 'x', an: Object.assign({}, AN, { title: 'From phone' }) } }, settings: { name: 'Adole' } }) }),
+    importJSON: async () => ({ ok: true, text: JSON.stringify({ v: 1, letters: { phone1: { id: 'phone1', u: 5, created: 5, status: 'open', text: 'x', an: Object.assign({}, AN, { title: 'From phone' }) } }, settings: { name: 'Max' } }) }),
     listBackups: async () => [{ file: 'backup-2026-12-19.json', date: '2026-12-19', n: 1 }],
     readBackup: async () => null,
     openDataFolder: async () => {},
     openExternal: async () => {},
-    appInfo: async () => ({ version: '1.0.0', dataDir: '/Users/a/Library/Application Support/Behoerdenpost/data' }),
+    appInfo: async () => ({ version: '1.0.0', dataDir: '/Users/max/Library/Application Support/Behoerdenpost/data' }),
     onOpenLetter: () => {}
   };
   w.eval(app);

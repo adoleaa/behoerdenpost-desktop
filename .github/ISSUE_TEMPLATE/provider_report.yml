@@ -1,0 +1,39 @@
+name: Model or provider report
+description: Share how well a model or provider works with the app
+labels: [provider]
+body:
+  - type: markdown
+    attributes:
+      value: These reports help other users pick a model. Never include real letter content.
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options: [Claude Code, Anthropic API, OpenAI, OpenRouter, Mistral, Google Gemini, Groq, Ollama, LM Studio, Other]
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware (for local models)
+      placeholder: MacBook Air M2, 16 GB / RTX 3060 12 GB
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What worked?
+      options:
+        - label: Reading scanned pages or photos
+        - label: Finding all deadlines and amounts correctly
+        - label: Valid JSON every time
+        - label: Good formal German replies
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Speed, mistakes you noticed, settings you changed.
