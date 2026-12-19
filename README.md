@@ -84,4 +84,4 @@ npm test           # provider, storage, reminder and UI tests
 npm run dist:mac   # build a .dmg (on a Mac)
 npm run dist:win   # build an .exe (on Windows)
 ```
-Pushing a tag like `v1.0.1` builds both installers with GitHub Actions and attaches them to a release.
+Every push to `main` builds both installers with GitHub Actions and attaches them to the release for the version in package.json (bump the version for a new release).

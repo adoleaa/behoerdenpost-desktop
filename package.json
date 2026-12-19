@@ -76,7 +76,7 @@
       "provider": "github",
       "owner": "adoleaa",
       "repo": "behoerdenpost-desktop",
-      "releaseType": "release"
+      "releaseType": "draft"
     }
   },
   "repository": {
