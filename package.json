@@ -1,0 +1,86 @@
+{
+  "name": "behoerdenpost-desktop",
+  "productName": "Behoerdenpost",
+  "version": "1.0.0",
+  "description": "Understand German official letters, track deadlines and draft replies. Works with Claude Code, API keys or free local models (Ollama, LM Studio).",
+  "main": "src/main/main.js",
+  "author": "Adole Ahmed",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/run-all.js",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "dependencies": {
+    "docx": "^9.5.0"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "^26.0.0",
+    "jsdom": "^26.1.0"
+  },
+  "build": {
+    "appId": "com.modalcraft.behoerdenpost",
+    "productName": "Behoerdenpost",
+    "artifactName": "Behoerdenpost-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Office"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "adoleaa",
+      "repo": "behoerdenpost-desktop",
+      "releaseType": "release"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adoleaa/behoerdenpost-desktop.git"
+  }
+}

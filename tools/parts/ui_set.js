@@ -1,0 +1,55 @@
+const PT={test:{},claude:null,claudeBusy:false,models:{},secrets:null,keys:{},info:null};
+function provSelect(attr,val,withSame){return'<select class="sel" '+attr+'>'+(withSame?'<option value="" '+(!val?'selected':'')+'>Same as main</option>':'')+PROV_IDS.map(k=>'<option value="'+k+'" '+(val===k?'selected':'')+'>'+esc(PROV_NAME[k])+'</option>').join('')+'</select>';}
+function testLine(id){const t=PT.test[id];if(!t)return'';if(t.busy)return'<p class="small muted">Testing ...</p>';return'<p class="small '+(t.ok?'inline-ok':'inline-bad')+'">'+(t.ok?'✓ Works ('+(t.ms/1000).toFixed(1)+' s)':'✗ '+esc(t.msg))+'</p>';}
+function keyField(name,label){const saved=PT.secrets&&PT.secrets.saved[name];return'<label class="fld">'+esc(label)+(saved?' <span class="chip ok">saved</span>':'')+'</label><div class="row"><input class="inp" style="flex:1" type="password" autocomplete="off" data-key="'+name+'" placeholder="'+(saved?'•••••••• (saved, type to replace)':'Paste your key')+'" value="'+esc(PT.keys[name]||'')+'"><button class="btn sm pri" data-act="savekey" data-k="'+name+'">Save key</button>'+(saved?'<button class="btn sm" data-act="delkey" data-k="'+name+'" data-confirm="Remove key?">Remove</button>':'')+'</div>';}
+function pv(id,field,label,ph){const v=S.settings.ai.providers[id][field]||'';return'<label class="fld">'+esc(label)+'</label><input class="inp" data-pv="'+id+'.'+field+'" value="'+esc(v)+'" placeholder="'+esc(ph||'')+'">';}
+function modelList(id,field){const m=PT.models[id];if(!m)return'';if(m.err)return'<p class="small inline-bad">'+esc(m.err)+'</p>';if(!m.list.length)return'<p class="small muted">No models found.</p>';return'<div class="seg" style="margin-top:6px">'+m.list.slice(0,40).map(x=>'<button data-act="pickmodel" data-p="'+id+'" data-f="'+field+'" data-m="'+esc(x.name)+'" class="'+(S.settings.ai.providers[id][field]===x.name?'on':'')+'">'+esc(x.name)+(x.vision?' 👁':'')+'</button>').join('')+'</div>';}
+function usedProviders(){const r=S.settings.ai.route;const s={};s[r.main]=1;TASKS.forEach(t=>{if(r[t[0]])s[r[t[0]]]=1;});return s;}
+function provBox(id,body){const used=usedProviders()[id];return'<details class="prov" '+(used?'open':'')+'><summary><b>'+esc(PROV_NAME[id])+'</b>'+(used?'<span class="chip pri">in use</span>':'<span class="chip">not used</span>')+'</summary>'+body+'<div class="row" style="margin-top:10px"><button class="btn sm" data-act="testprov" data-p="'+id+'">Test connection</button></div>'+testLine(id)+'</details>';}
+function vSet(){
+ const s=S.settings,ai=s.ai,P=ai.providers;
+ if(!PT.secrets)window.api.secretStatus().then(x=>{PT.secrets=x;if(ROUTE==='set')render();});
+ if(!PT.info)window.api.appInfo().then(x=>{PT.info=x;if(ROUTE==='set')render();});
+ if(PT.claude===null&&!PT.claudeBusy){PT.claudeBusy=true;window.api.detectClaude(P.claudecode.path).then(x=>{PT.claude=x;PT.claudeBusy=false;if(ROUTE==='set')render();});}
+ if(BK.list===null)setTimeout(loadBackups,0);
+ let h='<h1>Settings</h1>';
+ // AI
+ h+='<div class="card"><h3>AI models</h3><p class="small muted">Choose which model does the work. You can mix them, for example a free local model for reading scans and Claude for the German reply.</p>';
+ h+='<label class="fld">Main provider</label>'+provSelect('data-route="main"',ai.route.main,false);
+ h+='<details style="margin-top:10px"><summary>Use a different model for some steps</summary>'+TASKS.map(t=>'<label class="fld">'+esc(t[1])+'</label>'+provSelect('data-route="'+t[0]+'"',ai.route[t[0]],true)).join('')+'</details>';
+ h+='<label class="switch"><input type="checkbox" data-private="1" '+(ai.privateMode?'checked':'')+'><span><b>Private mode</b><br><span class="small muted">Only send letters to local models (Ollama, LM Studio). Nothing leaves this computer.</span></span></label>';
+ // Claude Code
+ const cc=PT.claude;
+ let ccb='<p class="small">Uses the official Claude Code program on this computer, signed in with your Claude account. The app never sees your login.</p>';
+ if(PT.claudeBusy||cc===null)ccb+='<p class="small muted">Looking for Claude Code ...</p>';
+ else if(cc.found)ccb+='<p class="small inline-ok">✓ Found Claude Code '+esc(cc.version||'')+'</p><p class="small muted">at <code class="path">'+esc(cc.path)+'</code></p>';
+ else ccb+='<div class="banner">Claude Code was not found. Install it, then open a terminal, run <code>claude</code> once and sign in with your Claude account. <button class="btn sm" data-act="ext" data-url="https://code.claude.com/docs/en/setup">Install guide</button></div>';
+ ccb+='<div class="row" style="margin-top:6px"><button class="btn sm" data-act="redetect">Search again</button></div>';
+ ccb+=pv('claudecode','path','Custom path to the claude program (optional)',window.api.platform==='win32'?'C:\\Users\\you\\.local\\bin\\claude.exe':'/Users/you/.local/bin/claude');
+ ccb+=pv('claudecode','model','Model (optional: sonnet, opus, haiku or a full model name)','default from Claude Code');
+ ccb+='<p class="small muted" style="margin-top:8px">Note: Anthropic counts non-interactive use of Claude Code (<code>claude -p</code>) against your plan\'s limits and may bill it from a separate monthly credit. If a request is refused for usage reasons, the app shows Claude Code\'s message.</p>';
+ h+=provBox('claudecode',ccb);
+ // Anthropic
+ h+=provBox('anthropic','<p class="small">Pay per use with a key from console.anthropic.com.</p>'+keyField('anthropic','API key')+pv('anthropic','model','Model','claude-sonnet-5-5'));
+ // OpenAI-compatible
+ h+=provBox('openai','<p class="small">OpenAI, OpenRouter, Mistral, Google Gemini, Groq or any server with an OpenAI-style API.</p><label class="fld">Service</label><select class="sel" data-preset="1">'+OAI_PRESETS.map(p=>'<option value="'+p[0]+'" '+(P.openai.preset===p[0]?'selected':'')+'>'+esc(p[1])+'</option>').join('')+'</select>'+pv('openai','baseUrl','Base URL','https://api.openai.com/v1')+keyField('openai','API key')+pv('openai','model','Model','for example gpt-4.1-mini or a vision-capable model')+'<div class="row" style="margin-top:6px"><button class="btn sm" data-act="listmodels" data-p="openai">List models</button></div>'+modelList('openai','model'));
+ // Ollama
+ h+=provBox('ollama','<p class="small">Free and fully offline. Install Ollama from ollama.com, then download a model, for example:<br><code>ollama pull qwen2.5vl:7b</code> (reads photos and text, needs about 8 GB of memory)</p>'+pv('ollama','baseUrl','Ollama address','http://localhost:11434')+pv('ollama','model','Model','qwen2.5vl:7b')+modelList('ollama','model')+pv('ollama','visionModel','Model for photos and scans (optional, if different)','qwen2.5vl:7b')+modelList('ollama','visionModel')+'<div class="row" style="margin-top:6px"><button class="btn sm" data-act="listmodels" data-p="ollama">Show installed models</button><button class="btn sm" data-act="ext" data-url="https://ollama.com/download">Download Ollama</button></div><p class="small muted">👁 marks models that can read images. Small models (under 7B) often miss deadlines or write weaker German. Check their results carefully.</p>');
+ // LM Studio
+ h+=provBox('lmstudio','<p class="small">Free and offline. In LM Studio, load a model and start the local server (Developer tab).</p>'+pv('lmstudio','baseUrl','Server address','http://localhost:1234/v1')+pv('lmstudio','model','Model','name shown in LM Studio')+'<div class="row" style="margin-top:6px"><button class="btn sm" data-act="listmodels" data-p="lmstudio">List loaded models</button></div>'+modelList('lmstudio','model'));
+ if(PT.secrets&&!PT.secrets.encrypted)h+='<p class="small muted">Your system keychain is not available, so keys are stored obfuscated, not encrypted.</p>';
+ h+='</div>';
+ // details
+ h+='<div class="card"><h3>Your details for replies</h3><div class="kv"><div><label class="fld">Full name</label><input class="inp" data-set="name" value="'+esc(s.name)+'"></div><div><label class="fld">Place for the date line</label><input class="inp" data-set="city" value="'+esc(s.city)+'"></div></div><label class="fld">Address (street, postcode, city)</label><textarea class="ta" style="min-height:70px" data-set="address">'+esc(s.address)+'</textarea><div class="kv"><div><label class="fld">Email (optional)</label><input class="inp" data-set="email" value="'+esc(s.email)+'"></div><div><label class="fld">Phone (optional)</label><input class="inp" data-set="phone" value="'+esc(s.phone)+'"></div></div><label class="fld">Default explanation language</label><select class="sel" data-set="lang">'+LANGS.map(l=>'<option '+(l===s.lang?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select></div>';
+ // reminders
+ h+='<div class="card"><h3>Reminders</h3><label class="switch"><input type="checkbox" data-notif="1" '+(s.notifications!==false?'checked':'')+'><span><b>Desktop notifications for deadlines</b><br><span class="small muted">7 days before, the day before, on the day, and once when overdue. Only while the app is open.</span></span></label></div>';
+ // data
+ h+='<div class="card"><h3>Your data</h3><p class="small muted">Letters are saved only on this computer'+(PT.info?' in <code class="path">'+esc(PT.info.dataDir)+'</code>':'')+'. A backup is kept for each of the last 7 days.</p>';
+ h+='<h4>Move letters to or from your phone app</h4><p class="small muted">Export here, then in the Claude phone app open Behördenpost, Settings, and paste it under "Paste a backup to restore". The other way: "Copy backup" in the phone app, then "Import" here. Importing adds and updates letters, it never deletes.</p><div class="row"><button class="btn sm pri" data-act="copyexport">Copy for phone app</button><button class="btn sm" data-act="exportjson">Export to file</button><button class="btn sm" data-act="importjson">Import from file</button></div><label class="fld">Or paste a backup here</label><textarea class="ta" style="min-height:70px" data-bkin="1"></textarea><button class="btn sm" style="margin-top:8px" data-act="bkpaste">Import pasted backup</button>';
+ h+='<h4>Daily backups</h4>';
+ if(BK.list===null)h+='<p class="small muted">Loading ...</p>';else if(!BK.list.length)h+='<p class="small muted">No backups yet. The first one is made after you add a letter.</p>';
+ else h+=BK.list.map(b=>'<div class="check" style="cursor:default"><div style="flex:1"><b>'+esc(fmtD(b.date))+'</b><div class="small muted">'+b.n+' letters</div></div><button class="btn sm" data-act="bkrestore" data-f="'+esc(b.file)+'" data-confirm="Restore?">Restore</button></div>').join('');
+ h+='<div class="row" style="margin-top:8px"><button class="btn sm" data-act="opendata">Open data folder</button></div></div>';
+ h+='<div class="card"><h3>Privacy</h3><p class="small">Letters stay on this computer. Only the step you run is sent to the model you chose: local models (Ollama, LM Studio) keep everything on this computer; Claude Code and API providers send the letter text or page images to that company. Photos are not stored, only the transcribed text.</p><p class="small muted">General information, not legal or tax advice.'+(PT.info?' Version '+esc(PT.info.version)+'.':'')+'</p></div>';
+ return h;
+}
